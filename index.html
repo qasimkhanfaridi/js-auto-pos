@@ -63,6 +63,9 @@
     padding: 10px 12px; margin-top: 14px; font-size: 11.5px; color: #475569;
   }
   .quick-demo-accounts strong { color: #0f172a; }
+  .quick-demo-accounts .btn { gap: 8px; }
+  .quick-demo-accounts .btn > span:first-child { text-align: left; }
+  .quick-demo-accounts .btn > span:last-child { white-space: nowrap; }
 
   /* TOP MASTER APP BAR */
   .topbar {
@@ -748,6 +751,106 @@
     height: 100%; border-radius: 5px;
   }
 
+  /* =========================================================================
+     TABLET & PHONE LAYOUT
+     ========================================================================= */
+  html, body { max-width: 100%; overflow-x: clip; } /* clip (not hidden) keeps position:sticky working */
+
+  @media (max-width: 1024px) {
+    .qb-canvas-layout, .qb-flow-and-right-columns, .dashboard-grid { grid-template-columns: 1fr; }
+    .qb-insights-split { grid-template-columns: 1fr; }
+  }
+
+  @media (max-width: 768px) {
+    body { font-size: 14px; }
+    input, select, textarea { font-size: 16px !important; } /* stops iOS zoom-on-focus */
+
+    /* Login / register */
+    .auth-overlay { align-items: flex-start; overflow-y: auto; padding: 16px 12px; }
+    .auth-box { padding: 20px 16px; border-radius: 12px; }
+
+    /* Top bar: brand + logout only, user pill shrinks */
+    .topbar { height: auto; padding: 8px 12px; gap: 8px; position: sticky; top: 0; z-index: 50; }
+    .brand-area { gap: 8px; min-width: 0; }
+    .brand-area > div:last-child { min-width: 0; }
+    .logo-box { width: 32px; height: 32px; font-size: 16px; flex-shrink: 0; }
+    .app-name { font-size: 15px; }
+    #top-store-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
+    .user-badge-wrap { gap: 6px; flex-shrink: 0; }
+    .user-profile-pill { padding: 3px 8px; }
+    .user-profile-pill > span:first-child { display: none; }
+
+    /* Section tabs: one swipeable row */
+    .nav-tabs {
+      overflow-x: auto; flex-wrap: nowrap; padding: 0 6px; gap: 0;
+      scrollbar-width: none; position: sticky; top: 52px; z-index: 49;
+    }
+    .nav-tabs::-webkit-scrollbar { display: none; }
+    .tab-link { white-space: nowrap; padding: 11px 12px; font-size: 12.5px; flex-shrink: 0; }
+
+    /* Pages */
+    .view-container { padding: 12px 10px !important; }
+    .panel-box { padding: 14px 12px; border-radius: 10px; }
+    .panel-box h3 { flex-wrap: wrap; gap: 8px; font-size: 15px; }
+    .panel-box h3 > div { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* Wide tables scroll sideways inside their card instead of stretching the page */
+    .nice-table { display: block; overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; }
+    .nice-table th, .nice-table td { padding: 9px 10px; }
+
+    /* Home workflow canvas */
+    .qb-desktop-wrapper { border-width: 1px; }
+    .qb-window-controls, .qb-ribbon-search { display: none; }
+    #qb-window-title-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .qb-window-title-left { min-width: 0; }
+    .qb-menubar, .qb-ribbon-bar { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; }
+    .qb-menu-item { white-space: nowrap; }
+    .qb-ribbon-items { flex-shrink: 0; }
+    .qb-canvas-layout { padding: 10px; min-height: 0; }
+    .qb-lane-box { padding: 16px 8px 10px; }
+    .qb-vendors-row-1, .qb-vendors-row-2, .qb-customers-main-row, .qb-customers-bottom-row, .qb-employees-row {
+      flex-wrap: wrap; justify-content: center; gap: 4px; padding-left: 0; padding-right: 0;
+    }
+    .qb-lane-box [style*="padding-left:36px"] { padding-left: 0 !important; justify-content: center; }
+    .qb-node { width: 96px; }
+    .qb-node-icon { white-space: nowrap; font-size: 26px; height: 32px; }
+    .qb-insights-screen { padding: 10px; }
+
+    /* Counter billing: catalog on top, bill below, total + checkout pinned to the bottom */
+    .pos-main-layout { flex-direction: column; height: auto; overflow: visible; }
+    .pos-left, .pos-right { width: 100%; }
+    .pos-left { border-right: none; border-bottom: 1px solid var(--border); }
+    .pos-catalog-head { padding: 10px; }
+    .pos-grid { max-height: 52vh; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 10px; }
+    .item-card { padding: 9px; }
+    .item-card .ic-name { font-size: 12.5px; }
+    .cart-rows-box { max-height: none; overflow: visible; padding: 6px 8px; }
+    .cart-rows-box > div[style*="margin-top:60px"] { margin: 18px 0 !important; }
+    .cart-line { flex-wrap: wrap; padding: 8px 4px; }
+    .cart-line-info { flex-basis: 100%; }
+    .cart-line-total { margin-left: auto; }
+    .qty-ctrl button { width: 32px; height: 32px; font-size: 16px; }
+    .pos-right > div[style*="display:flex;gap:6px"] { flex-wrap: wrap; }
+    #cart-customer-phone { width: 100% !important; }
+    .cart-footer-box {
+      position: sticky; bottom: 0; z-index: 40;
+      box-shadow: 0 -6px 18px rgba(15,23,42,0.12);
+      padding-bottom: calc(12px + env(safe-area-inset-bottom));
+    }
+    .cf-row.grand { font-size: 17px; }
+    .cf-row.grand .v { font-size: 20px; }
+
+    /* Modals: near full width, stacked form grids */
+    .modal-shade.open { align-items: flex-end; }
+    .modal-box { width: 100%; max-width: 100%; border-radius: 14px 14px 0 0; padding: 18px 14px; max-height: 92vh; }
+    .modal-box [style*="grid-template-columns:1fr 1fr"] { grid-template-columns: 1fr !important; }
+    .modal-box [style*="display:flex;gap:10px"] { flex-wrap: wrap; }
+    .modal-box [style*="display:flex;gap:10px"] > .btn { flex: 1 1 auto; }
+
+    .admin-metric-grid, .qb-insights-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .admin-metric .val, .qb-kpi-val { font-size: 19px; }
+  }
+
 </style>
 </head>
 <body>
@@ -772,7 +875,7 @@
     <div id="auth-form-login">
       <div class="auth-input-group">
         <label>Username or Email</label>
-        <input type="text" id="login-username" placeholder="e.g. ali_juice, jsauto, admin" onkeydown="if(event.key==='Enter') attemptLogin()">
+        <input type="text" id="login-username" placeholder="e.g. ali_juice, jsauto, binirfan" onkeydown="if(event.key==='Enter') attemptLogin()">
       </div>
       <div class="auth-input-group">
         <label>Password</label>
@@ -792,6 +895,10 @@
           <button type="button" class="btn btn-secondary" style="font-size:11.5px;padding:6px 10px;justify-content:space-between;border:1px solid #cbd5e1" onclick="quickFillLogin('jsauto','123456')">
             <span>🏪 <strong>JS Auto Parts</strong> (Rawalpindi)</span>
             <span style="font-weight:800;color:#2563eb">jsauto ➔</span>
+          </button>
+          <button type="button" class="btn btn-secondary" style="font-size:11.5px;padding:6px 10px;justify-content:space-between;border:1px solid #cbd5e1" onclick="quickFillLogin('binirfan','123456')">
+            <span>🌹 <strong>Bin Irfan Fragrances</strong> (Rawalpindi)</span>
+            <span style="font-weight:800;color:#2563eb">binirfan ➔</span>
           </button>
           <button type="button" class="btn btn-secondary" style="font-size:11.5px;padding:6px 10px;justify-content:space-between;border:1px solid #cbd5e1" onclick="quickFillLogin('admin','admin123')">
             <span>👑 <strong>Master Admin</strong> (Console)</span>
@@ -816,6 +923,7 @@
         <select id="reg-industry">
           <option value="beverages">🍹 Juice & Beverage Distribution</option>
           <option value="auto">🚗 Auto Spare Parts & Oils</option>
+          <option value="fragrance">🌹 Perfume & Attar</option>
           <option value="shoes">👞 Footwear & Shoe Shop</option>
           <option value="grocery">🛒 Grocery & Supermarket</option>
           <option value="general">🏬 General Retail</option>
@@ -1420,7 +1528,7 @@
     <div class="pos-left">
       <div class="pos-catalog-head">
         <input type="text" id="pos-barcode-input" class="scan-input-box"
-          placeholder="Scan barcode or type juice flavor / SKU and press Enter..."
+          placeholder="Scan barcode or type product name / SKU and press Enter..."
           onkeydown="handlePosEnter(event)" oninput="filterPosCatalog(this.value)" autocomplete="off">
         <div class="cat-pills-row" id="pos-cat-pills"></div>
       </div>
@@ -1700,6 +1808,7 @@
         <select id="ns-industry">
           <option value="beverages">🍹 Juice & Beverage Distribution</option>
           <option value="auto">🚗 Auto Parts & Oils</option>
+          <option value="fragrance">🌹 Perfume & Attar</option>
           <option value="shoes">👞 Footwear & Shoe Shop</option>
           <option value="grocery">🛒 Grocery & Supermarket</option>
           <option value="general">🏬 General Retail</option>
@@ -2083,7 +2192,9 @@ const INITIAL_USERS = [
   // 3. Super Admin
   { id: 'usr-admin', username: 'admin', pass: 'admin123', name: 'Master Admin', role: 'superadmin', storeId: null },
   // 4. JS Auto Owner (Rawalpindi)
-  { id: 'usr-js-owner', username: 'jsauto', pass: '123456', name: 'JS Auto Owner', role: 'owner', storeId: 'js-auto' }
+  { id: 'usr-js-owner', username: 'jsauto', pass: '123456', name: 'JS Auto Owner', role: 'owner', storeId: 'js-auto' },
+  // 5. Bin Irfan Fragrances Owner (Rawalpindi)
+  { id: 'usr-binirfan-owner', username: 'binirfan', pass: '123456', name: 'Bin Irfan Owner', role: 'owner', storeId: 'bin-irfan' }
 ];
 
 const INITIAL_STORES = [
@@ -2849,6 +2960,76 @@ const INITIAL_STORES = [
     stockLogs: [],
     vendorBills: [],
     customerDues: []
+  },
+  // Store 3: Bin Irfan Fragrances - Rawalpindi
+  // Catalog mirrors binirfanfragrances.com (names, sizes, SKUs, prices).
+  // cost (55% of price), stock and fee are PLACEHOLDERS until the shop enters real figures.
+  {
+    id: "bin-irfan",
+    name: "Bin Irfan Fragrances",
+    city: "Rawalpindi",
+    phone: "0321-5186400",
+    currency: "Rs.",
+    industry: "fragrance",
+    fee: 2500,
+    status: "ACTIVE",
+    policy: "Returns & exchanges within 7 days of delivery in original box. Refund within 3 business days after inspection.",
+    catalog: [
+      {id: 901,sku: "BIF-WTD-50",name: "Monthly Signature Trio Deal (Pack of 3)",cat: "Bundles & Deals",variant: "3 × 50ml",price: 4500,cost: 2475,stock: 10,low: 3},
+      {id: 902,sku: "BIF-WTD-100",name: "Monthly Signature Trio Deal (Pack of 3)",cat: "Bundles & Deals",variant: "3 × 100ml",price: 9000,cost: 4950,stock: 10,low: 3},
+      {id: 903,sku: "BIF-ATT-TRIO3",name: "Royal 12ml Attar Trio Gift Box (3 × 12ml)",cat: "Bundles & Deals",variant: "3 × 12ml Attar",price: 3000,cost: 1650,stock: 10,low: 3},
+      {id: 904,sku: "BIF-IV-12A",name: "Invictus Victory",cat: "Oriental & Amber",variant: "12ml Attar",price: 1200,cost: 660,stock: 20,low: 5},
+      {id: 905,sku: "BIF-IV-50",name: "Invictus Victory",cat: "Oriental & Amber",variant: "50ml",price: 1800,cost: 990,stock: 20,low: 5},
+      {id: 906,sku: "BIF-IV-100",name: "Invictus Victory",cat: "Oriental & Amber",variant: "100ml",price: 3600,cost: 1980,stock: 20,low: 5},
+      {id: 907,sku: "BIF-EP-12A",name: "Erba Pura",cat: "Fresh & Citrus",variant: "12ml Attar",price: 1200,cost: 660,stock: 20,low: 5},
+      {id: 908,sku: "BIF-EP-50",name: "Erba Pura",cat: "Fresh & Citrus",variant: "50ml",price: 1800,cost: 990,stock: 20,low: 5},
+      {id: 909,sku: "BIF-EP-100",name: "Erba Pura",cat: "Fresh & Citrus",variant: "100ml",price: 3600,cost: 1980,stock: 20,low: 5},
+      {id: 910,sku: "BIF-BO-50",name: "Black Oud",cat: "Woody & Oud",variant: "50ml",price: 3000,cost: 1650,stock: 20,low: 5},
+      {id: 911,sku: "BIF-BO-100",name: "Black Oud",cat: "Woody & Oud",variant: "100ml",price: 4800,cost: 2640,stock: 20,low: 5},
+      {id: 912,sku: "BIF-GF-12A",name: "Gucci Flora",cat: "Floral Oriental",variant: "12ml Attar",price: 1200,cost: 660,stock: 20,low: 5},
+      {id: 913,sku: "BIF-GF-50",name: "Gucci Flora",cat: "Floral Oriental",variant: "50ml",price: 1800,cost: 990,stock: 20,low: 5},
+      {id: 914,sku: "BIF-GF-100",name: "Gucci Flora",cat: "Floral Oriental",variant: "100ml",price: 3600,cost: 1980,stock: 20,low: 5},
+      {id: 915,sku: "BIF-GO-50",name: "Green Oud",cat: "Woody & Oud",variant: "50ml",price: 3000,cost: 1650,stock: 20,low: 5},
+      {id: 916,sku: "BIF-GO-100",name: "Green Oud",cat: "Woody & Oud",variant: "100ml",price: 4800,cost: 2640,stock: 20,low: 5},
+      {id: 917,sku: "BIF-DE-50",name: "Dream Elixir",cat: "Oriental & Amber",variant: "50ml",price: 2200,cost: 1210,stock: 20,low: 5},
+      {id: 918,sku: "BIF-DE-100",name: "Dream Elixir",cat: "Oriental & Amber",variant: "100ml",price: 3800,cost: 2090,stock: 20,low: 5},
+      {id: 919,sku: "BIF-BS-50",name: "Black Stone",cat: "Woody & Oud",variant: "50ml",price: 2200,cost: 1210,stock: 20,low: 5},
+      {id: 920,sku: "BIF-BS-100",name: "Black Stone",cat: "Woody & Oud",variant: "100ml",price: 3800,cost: 2090,stock: 20,low: 5},
+      {id: 921,sku: "BIF-DN-50",name: "Dream Noir",cat: "Oriental & Amber",variant: "50ml",price: 2500,cost: 1375,stock: 20,low: 5},
+      {id: 922,sku: "BIF-DN-100",name: "Dream Noir",cat: "Oriental & Amber",variant: "100ml",price: 4200,cost: 2310,stock: 20,low: 5},
+      {id: 923,sku: "BIF-BAS-50",name: "Black & Silver",cat: "Aromatic Fougere",variant: "50ml",price: 2500,cost: 1375,stock: 20,low: 5},
+      {id: 924,sku: "BIF-BAS-100",name: "Black & Silver",cat: "Aromatic Fougere",variant: "100ml",price: 4200,cost: 2310,stock: 20,low: 5},
+      {id: 925,sku: "BIF-VZ-50",name: "Velzora",cat: "Floral Oriental",variant: "50ml",price: 2500,cost: 1375,stock: 20,low: 5},
+      {id: 926,sku: "BIF-VZ-100",name: "Velzora",cat: "Floral Oriental",variant: "100ml",price: 4200,cost: 2310,stock: 20,low: 5},
+      {id: 927,sku: "BIF-AV-50",name: "Aurevia",cat: "Fresh & Citrus",variant: "50ml",price: 2500,cost: 1375,stock: 20,low: 5},
+      {id: 928,sku: "BIF-AV-100",name: "Aurevia",cat: "Fresh & Citrus",variant: "100ml",price: 4200,cost: 2310,stock: 20,low: 5},
+      {id: 929,sku: "BIF-DD-50",name: "Dunhill Desire",cat: "Oriental & Amber",variant: "50ml",price: 2800,cost: 1540,stock: 20,low: 5},
+      {id: 930,sku: "BIF-DD-100",name: "Dunhill Desire",cat: "Oriental & Amber",variant: "100ml",price: 4500,cost: 2475,stock: 20,low: 5},
+      {id: 931,sku: "BIF-PAR-50",name: "Paradise",cat: "Fresh & Citrus",variant: "50ml",price: 2800,cost: 1540,stock: 20,low: 5},
+      {id: 932,sku: "BIF-PAR-100",name: "Paradise",cat: "Fresh & Citrus",variant: "100ml",price: 4500,cost: 2475,stock: 20,low: 5},
+      {id: 933,sku: "BIF-AV-50",name: "Creed Aventus",cat: "Chypre & Smoky",variant: "50ml",price: 3500,cost: 1925,stock: 20,low: 5},
+      {id: 934,sku: "BIF-AV-100",name: "Creed Aventus",cat: "Chypre & Smoky",variant: "100ml",price: 5500,cost: 3025,stock: 20,low: 5},
+      {id: 935,sku: "BIF-BR-50",name: "Baccarat Rouge 540",cat: "Floral Oriental",variant: "50ml",price: 3500,cost: 1925,stock: 20,low: 5},
+      {id: 936,sku: "BIF-BR-100",name: "Baccarat Rouge 540",cat: "Floral Oriental",variant: "100ml",price: 5500,cost: 3025,stock: 20,low: 5},
+      {id: 937,sku: "BIF-SV-50",name: "Sauvage",cat: "Aromatic Fougere",variant: "50ml",price: 2800,cost: 1540,stock: 20,low: 5},
+      {id: 938,sku: "BIF-SV-100",name: "Sauvage",cat: "Aromatic Fougere",variant: "100ml",price: 4500,cost: 2475,stock: 20,low: 5},
+      {id: 939,sku: "BIF-TV-50",name: "Tobacco Vanille",cat: "Oriental & Amber",variant: "50ml",price: 3500,cost: 1925,stock: 20,low: 5},
+      {id: 940,sku: "BIF-TV-100",name: "Tobacco Vanille",cat: "Oriental & Amber",variant: "100ml",price: 5500,cost: 3025,stock: 20,low: 5},
+      {id: 941,sku: "BIF-BN-50",name: "Blue Night",cat: "Woody & Oud",variant: "50ml",price: 2800,cost: 1540,stock: 20,low: 5},
+      {id: 942,sku: "BIF-BN-100",name: "Blue Night",cat: "Woody & Oud",variant: "100ml",price: 4500,cost: 2475,stock: 20,low: 5},
+      {id: 943,sku: "BIF-IM-50",name: "Imperial Musk",cat: "Musk & Powder",variant: "50ml",price: 2800,cost: 1540,stock: 20,low: 5},
+      {id: 944,sku: "BIF-IM-100",name: "Imperial Musk",cat: "Musk & Powder",variant: "100ml",price: 4500,cost: 2475,stock: 20,low: 5},
+      {id: 945,sku: "BIF-VR-50",name: "Velvet Rose",cat: "Floral Oriental",variant: "50ml",price: 3200,cost: 1760,stock: 20,low: 5},
+      {id: 946,sku: "BIF-VR-100",name: "Velvet Rose",cat: "Floral Oriental",variant: "100ml",price: 5200,cost: 2860,stock: 20,low: 5},
+      {id: 947,sku: "BIF-BUN-TRIO",name: "The Royal Trio (Pack of 3 × 100ml)",cat: "Bundles & Deals",variant: "3 x 100ml",price: 12500,cost: 6875,stock: 10,low: 3},
+      {id: 948,sku: "BIF-BUN-EXP5",name: "Explorer Discovery Kit (5 × 10ml)",cat: "Discovery Sets",variant: "5 x 10ml",price: 2800,cost: 1540,stock: 10,low: 3},
+      {id: 949,sku: "BIF-BUN-HH2",name: "Prestige His & Hers Duo (2 × 50ml)",cat: "Bundles & Deals",variant: "2 x 50ml",price: 5800,cost: 3190,stock: 10,low: 3},
+      {id: 950,sku: "BIF-BUN-SUM2",name: "Summer Fresh Aquatic Duo (2 × 50ml)",cat: "Bundles & Deals",variant: "2 x 50ml",price: 5000,cost: 2750,stock: 10,low: 3}
+    ],
+    transactions: [],
+    stockLogs: [],
+    vendorBills: [],
+    customerDues: []
   }
 ];
 
@@ -2972,7 +3153,7 @@ function attemptLogin() {
 
   const found = usersDB.find(x => x.username.toLowerCase() === u.toLowerCase() && x.pass === p);
   if (!found) {
-    alert(`Invalid username or password!\n\nPlease use preloaded demo credentials:\n• ali_juice / ali123\n• jsauto / 123456\n• admin / admin123\n• ali_counter / 123456`);
+    alert(`Invalid username or password!\n\nPlease use preloaded demo credentials:\n• ali_juice / ali123\n• jsauto / 123456\n• binirfan / 123456\n• admin / admin123\n• ali_counter / 123456`);
     return;
   }
 
@@ -3232,6 +3413,9 @@ function switchNavTab(tabName) {
   document.querySelectorAll('.tab-link').forEach(tab => {
     tab.classList.toggle('active', tab.id === `nav-tab-${tabName}`);
   });
+  // Phones: the tab row scrolls sideways, so bring the chosen tab into view
+  const activeTab = document.getElementById(`nav-tab-${tabName}`);
+  if (activeTab && window.innerWidth <= 768) activeTab.scrollIntoView({ block: 'nearest', inline: 'center' });
 
   if (tabName === 'home') { updateQbBalances(); updateSidebarStats(); }
   if (tabName === 'billing') renderPosCatalog();
