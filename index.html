@@ -751,6 +751,21 @@
     height: 100%; border-radius: 5px;
   }
 
+  /* Today's totals strip on the sales screen */
+  .today-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 6px; }
+  .today-strip > div { background: #f8fafc; border: 1.5px solid var(--border); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; }
+  .today-strip > div:first-child { background: #ecfdf5; border-color: #86efac; }
+  .today-strip .lbl { font-size: 11px; font-weight: 700; color: #64748b; text-transform: uppercase; }
+  .today-strip .val { font-size: 20px; font-weight: 900; color: var(--primary); margin-top: 2px; }
+
+  /* Simple POS mode: three big tabs, no accounting clutter */
+  body.simple-mode .nav-tabs { justify-content: center; }
+  body.simple-mode .tab-link { font-size: 14px; padding: 12px 22px; }
+  body.simple-mode #view-summary .panel-box h3 > span { font-size: 0; }
+  body.simple-mode #view-summary .panel-box h3 > span::after { content: "📋 Today's Sales"; font-size: 16px; }
+  body.simple-mode #view-inventory .panel-box h3 > span { font-size: 0; }
+  body.simple-mode #view-inventory .panel-box h3 > span::after { content: "📦 Stock & Prices"; font-size: 16px; }
+
   /* =========================================================================
      TABLET & PHONE LAYOUT
      ========================================================================= */
@@ -849,6 +864,12 @@
 
     .admin-metric-grid, .qb-insights-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
     .admin-metric .val, .qb-kpi-val { font-size: 19px; }
+
+    .today-strip { gap: 6px; }
+    .today-strip > div { padding: 8px; }
+    .today-strip .val { font-size: 16px; }
+    body.simple-mode .nav-tabs { justify-content: stretch; padding: 0; }
+    body.simple-mode .tab-link { flex: 1 1 0; justify-content: center; padding: 12px 4px; font-size: 13px; }
   }
 
 </style>
@@ -1688,6 +1709,7 @@
       <span>📋 Daily Z-Report & Sales Ledger</span>
       <button class="btn btn-dark" onclick="window.print()">🖨 Print Z-Report</button>
     </h3>
+    <div class="today-strip" id="today-sales-strip"></div>
     <table class="nice-table">
       <thead>
         <tr>
@@ -2971,6 +2993,7 @@ const INITIAL_STORES = [
     phone: "0321-5186400",
     currency: "Rs.",
     industry: "fragrance",
+    simple: true, // Simple POS: Sell, Stock & Prices, Today's Sales only
     fee: 2500,
     status: "ACTIVE",
     policy: "Returns & exchanges within 7 days of delivery in original box. Refund within 3 business days after inspection.",
@@ -3045,6 +3068,7 @@ INITIAL_STORES.forEach(initStore => {
   } else if (initStore.id === 'js-auto' && (!existingStore.catalog || existingStore.catalog.length < 60)) {
     existingStore.catalog = initStore.catalog;
   }
+  if (initStore.simple && existingStore && !existingStore.simple) existingStore.simple = true;
 });
 
 INITIAL_USERS.forEach(initUser => {
@@ -3115,7 +3139,7 @@ function checkAuthStatus() {
     try {
       if (currentSessionUser.role === 'superadmin') {
         switchNavTab('admin');
-      } else if (currentSessionUser.role === 'cashier') {
+      } else if (currentSessionUser.role === 'cashier' || isSimpleStore()) {
         switchNavTab('billing');
       } else {
         switchNavTab('home'); // Owner lands on Home Workflow
@@ -3237,6 +3261,39 @@ function setupUserPermissionsUI() {
   document.getElementById('nav-tab-stock-rec').classList.toggle('hidden', role === 'cashier');
   document.getElementById('nav-tab-stock-pay').classList.toggle('hidden', role === 'cashier');
   document.getElementById('nav-tab-summary').classList.toggle('hidden', role === 'cashier');
+
+  applySimpleMode();
+}
+
+// Simple POS mode (store.simple): a plain shop till with three screens.
+// Sell -> Stock & Prices -> Today's Sales. Accounting screens are hidden.
+const SIMPLE_TABS = {
+  billing: '🧾 Sell',
+  inventory: '📦 Stock & Prices',
+  summary: "📋 Today's Sales"
+};
+function isSimpleStore() {
+  if (!currentSessionUser || currentSessionUser.role === 'superadmin') return false;
+  const s = getActiveStore();
+  return !!(s && s.simple);
+}
+function applySimpleMode() {
+  const simple = isSimpleStore();
+  document.body.classList.toggle('simple-mode', simple);
+  document.querySelectorAll('#main-nav-tabs .tab-link').forEach(tab => {
+    const key = tab.id.replace('nav-tab-', '');
+    if (!tab.dataset.label) tab.dataset.label = tab.textContent;
+    if (simple) {
+      // Keep the role rules: a cashier still does not see the sales totals
+      const roleHidden = currentSessionUser.role === 'cashier' && key === 'summary';
+      if (SIMPLE_TABS[key]) tab.textContent = SIMPLE_TABS[key];
+      tab.classList.toggle('hidden', !SIMPLE_TABS[key] || roleHidden);
+    } else {
+      tab.textContent = tab.dataset.label;
+      // Tabs the role rules never touch come back after a simple store logs out
+      if (['home', 'billing', 'cust-pay', 'inventory'].includes(key)) tab.classList.remove('hidden');
+    }
+  });
 }
 
 function renderTopHeader() {
@@ -4308,6 +4365,15 @@ function exportInventoryCSV() {
 function renderDailyZReport() {
   const s = getActiveStore();
   const tbody = document.getElementById('daily-tx-tbody');
+  const todayKey = new Date().toDateString();
+  const todays = (s.transactions || []).filter(t => new Date(t.date).toDateString() === todayKey);
+  const todayTotal = todays.reduce((sum, t) => sum + (t.total || 0), 0);
+  const todayItems = todays.reduce((sum, t) => sum + t.items.reduce((a, i) => a + i.qty, 0), 0);
+  const strip = document.getElementById('today-sales-strip');
+  if (strip) strip.innerHTML = `
+    <div><span class="lbl">Today's sales</span><span class="val">Rs. ${todayTotal.toLocaleString()}</span></div>
+    <div><span class="lbl">Bills</span><span class="val">${todays.length}</span></div>
+    <div><span class="lbl">Items sold</span><span class="val">${todayItems}</span></div>`;
   tbody.innerHTML = [...(s.transactions || [])].reverse().map(t => `
     <tr>
       <td><strong>#${String(t.id).padStart(4, '0')}</strong></td>
